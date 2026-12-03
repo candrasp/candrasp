@@ -8,35 +8,29 @@ window.addEventListener('load', () => {
 // Mobile Menu Toggle
 const menuBtn = document.getElementById('menu-btn');
 const mobileMenu = document.getElementById('mobile-menu');
-const menuIcon = document.getElementById('menu-icon');
+const menuIconOpen = document.getElementById('menu-icon-open');
+const menuIconClose = document.getElementById('menu-icon-close');
+
+function setMobileMenu(isOpen) {
+  if (!mobileMenu || !menuBtn) return;
+  mobileMenu.classList.toggle('hidden', !isOpen);
+  menuBtn.setAttribute('aria-expanded', String(isOpen));
+  if (menuIconOpen && menuIconClose) {
+    menuIconOpen.classList.toggle('hidden', isOpen);
+    menuIconClose.classList.toggle('hidden', !isOpen);
+  }
+}
 
 if (menuBtn && mobileMenu) {
   menuBtn.addEventListener('click', () => {
-    mobileMenu.classList.toggle('hidden');
-
-    // Toggle menu icon
-    if (mobileMenu.classList.contains('hidden')) {
-      menuIcon.setAttribute('data-lucide', 'menu');
-    } else {
-      menuIcon.setAttribute('data-lucide', 'x');
-    }
-
-    // Re-create icons to reflect the change
-    if (window.lucide) {
-      window.lucide.createIcons();
-    }
+    const isOpen = mobileMenu.classList.contains('hidden');
+    setMobileMenu(isOpen);
   });
 
   // Close menu when a link is clicked
   const mobileLinks = document.querySelectorAll('.mobile-link');
   mobileLinks.forEach(link => {
-    link.addEventListener('click', () => {
-      mobileMenu.classList.add('hidden');
-      menuIcon.setAttribute('data-lucide', 'menu');
-      if (window.lucide) {
-        window.lucide.createIcons();
-      }
-    });
+    link.addEventListener('click', () => setMobileMenu(false));
   });
 }
 
@@ -48,9 +42,9 @@ const navLinks = document.querySelectorAll('nav a');
 window.addEventListener('scroll', () => {
   // Sticky Navbar class toggle
   if (window.scrollY > 50) {
-    navbar.classList.add('bg-[#0b0d19]/90', 'shadow-2xl', 'backdrop-blur-md');
+    navbar.classList.add('shadow-xs');
   } else {
-    navbar.classList.remove('bg-[#0b0d19]/90', 'shadow-2xl', 'backdrop-blur-md');
+    navbar.classList.remove('shadow-xs');
   }
 
   // Active link highlighting
@@ -64,12 +58,9 @@ window.addEventListener('scroll', () => {
   });
 
   navLinks.forEach(link => {
-    link.classList.remove('text-accent-blue', 'font-semibold');
-    link.classList.add('text-gray-300');
-    if (link.getAttribute('href') === `#${currentSectionId}`) {
-      link.classList.add('text-accent-blue', 'font-semibold');
-      link.classList.remove('text-gray-300');
-    }
+    const isActive = link.getAttribute('href') === `#${currentSectionId}`;
+    link.classList.toggle('text-[#0066cc]', isActive);
+    link.classList.toggle('text-slate-600', !isActive);
   });
 });
 
@@ -82,31 +73,19 @@ if (filterButtons.length && projectCards.length) {
     button.addEventListener('click', () => {
       // Set active button state
       filterButtons.forEach(btn => {
-        btn.classList.remove('active', 'bg-accent-blue', 'text-white');
-        btn.classList.add('text-gray-400', 'hover:text-white');
+        btn.classList.remove('active', 'bg-[#0066cc]', 'text-white');
+        btn.classList.add('text-slate-600', 'hover:text-[#0b2239]');
       });
-      button.classList.add('active', 'bg-accent-blue', 'text-white');
-      button.classList.remove('text-gray-400', 'hover:text-white');
+      button.classList.add('active', 'bg-[#0066cc]', 'text-white');
+      button.classList.remove('text-slate-600', 'hover:text-[#0b2239]');
 
       const filterValue = button.getAttribute('data-filter');
 
-      // Filter cards
+      // Filter cards cleanly without setTimeout race conditions
       projectCards.forEach(card => {
         const category = card.getAttribute('data-category');
-        if (filterValue === 'all' || category === filterValue) {
-          card.style.display = 'block';
-          // Force reflow and apply fade-in animation
-          setTimeout(() => {
-            card.style.opacity = '1';
-            card.style.transform = 'scale(1)';
-          }, 50);
-        } else {
-          card.style.opacity = '0';
-          card.style.transform = 'scale(0.95)';
-          setTimeout(() => {
-            card.style.display = 'none';
-          }, 300);
-        }
+        const shouldShow = filterValue === 'all' || category === filterValue;
+        card.classList.toggle('hidden', !shouldShow);
       });
     });
   });
